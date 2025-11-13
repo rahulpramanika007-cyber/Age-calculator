@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Age Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2, #ff758c);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 35px 40px;
+      text-align: center;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 25px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .dob-selects {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255,255,255,0.8);
+      color: #333;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    select:hover { transform: scale(1.05); }
+
+    button {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .result {
+      font-size: 1.2rem;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      margin-top: 10px;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.6rem; }
+      p { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎉 Welcome to Age Calculator 🎂</h1>
+    <p>Calculate your age just by entering your Date of Birth below!</p>
+
+    <div class="dob-selects">
+      <select id="daySelect"></select>
+      <select id="monthSelect"></select>
+      <select id="yearSelect"></select>
+    </div>
+
+    <div>
+      <button id="calcBtn">Calculate Age</button>
+      <button id="clearBtn" style="background: #ff416c; margin-left:10px;">Clear</button>
+    </div>
+
+    <div id="result" class="result"></div>
+    <div class="small" id="liveTicker"></div>
+  </div>
+
+  <script>
+    const daySelect = document.getElementById('daySelect');
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect = document.getElementById('yearSelect');
+    const result = document.getElementById('result');
+    const liveTicker = document.getElementById('liveTicker');
+
+    function populateDateFields() {
+      // Populate day
+      daySelect.innerHTML = '<option value="">Day</option>';
+      for (let i = 1; i <= 31; i++) {
+        daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+      }
+
+      // Populate month
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      monthSelect.innerHTML = '<option value="">Month</option>';
+      months.forEach((m, i) => {
+        monthSelect.innerHTML += `<option value="${i+1}">${m}</option>`;
+      });
+
+      // Populate year
+      const currentYear = new Date().getFullYear();
+      yearSelect.innerHTML = '<option value="">Year</option>';
+      for (let y = currentYear; y >= currentYear - 120; y--) {
+        yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+      }
+    }
+    populateDateFields();
+
+    function calculateAge(birthDate) {
+      const today = new Date();
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      let days = today.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+        days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+      return { years, months, days };
+    }
+
+    function displayAge() {
+      const day = +daySelect.value;
+      const month = +monthSelect.value;
+      const year = +yearSelect.value;
+      if (!day || !month || !year) {
+        result.innerHTML = "⚠️ Please select your full date of birth.";
+        return;
+      }
+
+      const birthDate = new Date(year, month - 1, day);
+      if (birthDate > new Date()) {
+        result.innerHTML = "⚠️ Future date is invalid!";
+        return;
+      }
+
+      const age = calculateAge(birthDate);
+      result.innerHTML = `🎈 You are <strong>${age.years}</strong> years, <strong>${age.months}</strong> months, and <strong>${age.days}</strong> days old.`;
+      startLiveTicker(birthDate);
+    }
+
+    function startLiveTicker(birthDate) {
+      clearInterval(window._ticker);
+      window._ticker = setInterval(() => {
+        const now = new Date();
+        const seconds = Math.floor((now - birthDate) / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+        liveTicker.innerHTML = `🕒 You’ve lived ${days.toLocaleString()} days (${hours.toLocaleString()} hours)!`;
+      }, 1000);
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', displayAge);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      daySelect.value = '';
+      monthSelect.value = '';
+      yearSelect.value = '';
+      result.innerHTML = '';
+      liveTicker.innerHTML = '';
+      clearInterval(window._ticker);
+    });
+  </script>
+</body>
+</html>
